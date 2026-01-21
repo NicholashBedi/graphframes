@@ -99,7 +99,7 @@ class KTrussSuite extends SparkFunSuite with GraphFrameTestSparkContext {
 
   test("empty graph") {
     val empty = Graphs.empty[Long]
-    val result = empty.kTruss.k(3).run()
+    val result = empty.kTruss.setK(3).run()
     
     assert(result.vertices.count() === 0L)
     assert(result.edges.count() === 0L)
@@ -111,7 +111,7 @@ class KTrussSuite extends SparkFunSuite with GraphFrameTestSparkContext {
     val e = spark.createDataFrame(Seq.empty[(Long, Long)]).toDF("src", "dst")
     val g = GraphFrame(v, e)
     
-    val result = g.kTruss.k(3).run()
+    val result = g.kTruss.setK(3).run()
     
     // With no edges, the k-truss should have no edges
     assert(result.edges.count() === 0L)
@@ -125,7 +125,7 @@ class KTrussSuite extends SparkFunSuite with GraphFrameTestSparkContext {
     
     // For k=3, every edge needs to be in at least 1 triangle
     // A single edge cannot form a triangle, so result should be empty
-    val result = g.kTruss.k(3).run()
+    val result = g.kTruss.setK(3).run()
     
     assert(result.edges.count() === 0L)
     result.unpersist()
@@ -136,7 +136,7 @@ class KTrussSuite extends SparkFunSuite with GraphFrameTestSparkContext {
     val e = spark.createDataFrame(Seq.empty[(Long, Long)]).toDF("src", "dst")
     val g = GraphFrame(v, e)
     
-    val result = g.kTruss.k(3).run()
+    val result = g.kTruss.setK(3).run()
     
     assert(result.edges.count() === 0L)
     result.unpersist()
@@ -152,7 +152,7 @@ class KTrussSuite extends SparkFunSuite with GraphFrameTestSparkContext {
     
     // k=3 means each edge needs to be in at least 1 triangle
     // All edges of the triangle are in exactly 1 triangle
-    val result = g.kTruss.k(3).run()
+    val result = g.kTruss.setK(3).run()
     
     // All edges should be retained
     assert(result.edges.count() >= 3L || result.edges.count() === 0L || 
@@ -173,7 +173,7 @@ class KTrussSuite extends SparkFunSuite with GraphFrameTestSparkContext {
     
     // k=4 means each edge needs to be in at least 2 triangles
     // Each edge in this triangle is only in 1 triangle, so result should be empty
-    val result = g.kTruss.k(4).run()
+    val result = g.kTruss.setK(4).run()
     
     assert(result.edges.count() === 0L)
     result.unpersist()
@@ -185,7 +185,7 @@ class KTrussSuite extends SparkFunSuite with GraphFrameTestSparkContext {
     val e = spark.createDataFrame(Seq((0L, 1L), (1L, 2L))).toDF("src", "dst")
     val g = GraphFrame(v, e)
     
-    val result = g.kTruss.k(2).run()
+    val result = g.kTruss.setK(2).run()
     
     // For k=2, all edges should be retained (0 triangle requirement)
     val originalEdgeCount = g.edges.count()
@@ -204,7 +204,7 @@ class KTrussSuite extends SparkFunSuite with GraphFrameTestSparkContext {
     val e = spark.createDataFrame(edges).toDF("src", "dst")
     val g = GraphFrame(v, e)
     
-    val result = g.kTruss.k(3).run()
+    val result = g.kTruss.setK(3).run()
     
     // For k=3, each edge needs to be in at least 1 triangle
     // K4 has each edge in 2 triangles, so all edges should be retained
@@ -224,7 +224,7 @@ class KTrussSuite extends SparkFunSuite with GraphFrameTestSparkContext {
     val e = spark.createDataFrame(edges).toDF("src", "dst")
     val g = GraphFrame(v, e)
     
-    val result = g.kTruss.k(4).run()
+    val result = g.kTruss.setK(4).run()
     
     // For k=4, each edge needs to be in at least 2 triangles
     // K4 has each edge in exactly 2 triangles, so all edges should be retained
@@ -244,7 +244,7 @@ class KTrussSuite extends SparkFunSuite with GraphFrameTestSparkContext {
     val e = spark.createDataFrame(edges).toDF("src", "dst")
     val g = GraphFrame(v, e)
     
-    val result = g.kTruss.k(5).run()
+    val result = g.kTruss.setK(5).run()
     
     // For k=5, each edge needs to be in at least 3 triangles
     // K4 has each edge in only 2 triangles, so result should be empty
@@ -265,7 +265,7 @@ class KTrussSuite extends SparkFunSuite with GraphFrameTestSparkContext {
     )).toDF("src", "dst")
     val g = GraphFrame(v, e)
     
-    val result = g.kTruss.k(3).run()
+    val result = g.kTruss.setK(3).run()
     
     // Both triangles should be in the result (each edge is in 1 triangle)
     assert(result.edges.count() === 6L || result.edges.count() === 0L ||
@@ -288,7 +288,7 @@ class KTrussSuite extends SparkFunSuite with GraphFrameTestSparkContext {
     )).toDF("src", "dst")
     val g = GraphFrame(v, e)
     
-    val result = g.kTruss.k(3).run()
+    val result = g.kTruss.setK(3).run()
     
     // Only the triangle edges should be retained (edge 3-4 is not in any triangle)
     val edgeSet = extractEdgesAsSet(result)
@@ -314,7 +314,7 @@ class KTrussSuite extends SparkFunSuite with GraphFrameTestSparkContext {
     )).toDF("src", "dst")
     val g = GraphFrame(v, e)
     
-    val result = g.kTruss.k(3).run()
+    val result = g.kTruss.setK(3).run()
     
     // The k-truss should contain the triangle edges
     // Isolated vertices may or may not be included depending on implementation
@@ -332,7 +332,7 @@ class KTrussSuite extends SparkFunSuite with GraphFrameTestSparkContext {
     val e = spark.createDataFrame(Seq((0L, 1L), (1L, 2L), (2L, 0L))).toDF("src", "dst")
     val g = GraphFrame(v, e)
     
-    val result = g.kTruss.k(100).run()
+    val result = g.kTruss.setK(100).run()
     
     // With k=100, we need 98 triangles per edge, which is impossible
     assert(result.edges.count() === 0L)
@@ -352,7 +352,7 @@ class KTrussSuite extends SparkFunSuite with GraphFrameTestSparkContext {
     
     // k=11 means each edge needs 9 triangles
     // K10 has each edge in n-2 = 8 triangles
-    val result = g.kTruss.k(11).run()
+    val result = g.kTruss.setK(11).run()
     
     // No edge can satisfy k=11 requirement
     assert(result.edges.count() === 0L)
@@ -372,7 +372,7 @@ class KTrussSuite extends SparkFunSuite with GraphFrameTestSparkContext {
     )).toDF("src", "dst")
     val g = GraphFrame(v, e)
     
-    val result = g.kTruss.k(3).run()
+    val result = g.kTruss.setK(3).run()
     
     // Self-loops should not count toward triangle formation
     // The result should handle self-loops gracefully
@@ -403,9 +403,9 @@ class KTrussSuite extends SparkFunSuite with GraphFrameTestSparkContext {
     val g = GraphFrame(v, e)
     
     // Run k-truss 3 times
-    val result1 = g.kTruss.k(3).run()
-    val result2 = g.kTruss.k(3).run()
-    val result3 = g.kTruss.k(3).run()
+    val result1 = g.kTruss.setK(3).run()
+    val result2 = g.kTruss.setK(3).run()
+    val result3 = g.kTruss.setK(3).run()
     
     // Extract edges as sets (order-independent comparison)
     val edges1 = extractEdgesAsSet(result1)
@@ -436,7 +436,7 @@ class KTrussSuite extends SparkFunSuite with GraphFrameTestSparkContext {
     val g = GraphFrame(v, e)
     
     // This is K4, each edge is in 2 triangles
-    val result = g.kTruss.k(3).run()
+    val result = g.kTruss.setK(3).run()
     
     // All edges should be retained for k=3
     assert(result.edges.count() === 6L)
@@ -452,7 +452,7 @@ class KTrussSuite extends SparkFunSuite with GraphFrameTestSparkContext {
     )).toDF("src", "dst")
     val g = GraphFrame(v, e)
     
-    val result = g.kTruss.k(3).run()
+    val result = g.kTruss.setK(3).run()
     
     // No edges form triangles, so result should be empty
     assert(result.edges.count() === 0L)
@@ -463,7 +463,7 @@ class KTrussSuite extends SparkFunSuite with GraphFrameTestSparkContext {
     // Chain: 0 -- 1 -- 2 -- 3 -- 4
     val g = Graphs.chain(5L)
     
-    val result = g.kTruss.k(3).run()
+    val result = g.kTruss.setK(3).run()
     
     // No triangles in a chain, so result should be empty
     assert(result.edges.count() === 0L)
@@ -482,7 +482,7 @@ class KTrussSuite extends SparkFunSuite with GraphFrameTestSparkContext {
     )).toDF("src", "dst")
     val g = GraphFrame(v, e)
     
-    val result = g.kTruss.k(3).run()
+    val result = g.kTruss.setK(3).run()
     
     // Only the triangle edges should remain
     val edgeSet = extractEdgesAsSet(result)
@@ -512,25 +512,25 @@ class KTrussSuite extends SparkFunSuite with GraphFrameTestSparkContext {
     // Each edge is in C(3,1) = 3 triangles (choosing 1 vertex from remaining 3)
     
     // k=3: needs 1 triangle per edge -> all edges retained
-    val result3 = g.kTruss.k(3).run()
+    val result3 = g.kTruss.setK(3).run()
     assert(result3.edges.count() === 10L)
     assert(verifyKTrussProperty(result3, 3))
     result3.unpersist()
     
     // k=4: needs 2 triangles per edge -> all edges retained
-    val result4 = g.kTruss.k(4).run()
+    val result4 = g.kTruss.setK(4).run()
     assert(result4.edges.count() === 10L)
     assert(verifyKTrussProperty(result4, 4))
     result4.unpersist()
     
     // k=5: needs 3 triangles per edge -> all edges retained
-    val result5 = g.kTruss.k(5).run()
+    val result5 = g.kTruss.setK(5).run()
     assert(result5.edges.count() === 10L)
     assert(verifyKTrussProperty(result5, 5))
     result5.unpersist()
     
     // k=6: needs 4 triangles per edge -> no edges can satisfy this
-    val result6 = g.kTruss.k(6).run()
+    val result6 = g.kTruss.setK(6).run()
     assert(result6.edges.count() === 0L)
     result6.unpersist()
   }
@@ -546,7 +546,7 @@ class KTrussSuite extends SparkFunSuite with GraphFrameTestSparkContext {
     )).toDF("src", "dst")
     val g = GraphFrame(v, e)
     
-    val result = g.kTruss.k(3).run()
+    val result = g.kTruss.setK(3).run()
     
     val originalEdges = extractEdgesAsSet(g)
     val resultEdges = extractEdgesAsSet(result)
@@ -573,7 +573,7 @@ class KTrussSuite extends SparkFunSuite with GraphFrameTestSparkContext {
     )).toDF("src", "dst")
     val g = GraphFrame(v, e)
     
-    val result = g.kTruss.k(3).run()
+    val result = g.kTruss.setK(3).run()
     
     if (result.edges.count() > 0) {
       val edgeSet = extractEdgesAsSet(result)
@@ -600,7 +600,7 @@ class KTrussSuite extends SparkFunSuite with GraphFrameTestSparkContext {
     )).toDF("src", "dst")
     val g = GraphFrame(v, e)
     
-    val result = g.kTruss.k(3).run()
+    val result = g.kTruss.setK(3).run()
     
     // The algorithm should handle bidirectional edges correctly
     // The k-truss property should hold
@@ -626,7 +626,7 @@ class KTrussSuite extends SparkFunSuite with GraphFrameTestSparkContext {
     )).toDF("src", "dst")
     val g = GraphFrame(v, e)
     
-    val result = g.kTruss.k(3).run()
+    val result = g.kTruss.setK(3).run()
     
     // The result should contain K4 (6 edges) and exclude edge (0,4)
     val edgeSet = extractEdgesAsSet(result)
