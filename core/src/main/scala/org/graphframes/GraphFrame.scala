@@ -710,6 +710,17 @@ class GraphFrame private (
   def kCore: KCore = new KCore(this)
 
   /**
+   * K-Truss subgraph algorithm.
+   *
+   * See [[org.graphframes.lib.KTruss]] for more details.
+   *
+   * @param k
+   *   The truss parameter (k >= 3). Each edge must participate in at least k-2 triangles.
+   * @group stdlib
+   */
+  def kTruss(k: Int): KTruss = new KTruss(this, k)
+
+  /**
    * Validates the consistency and integrity of a graph by performing checks on the vertices and
    * edges.
    *

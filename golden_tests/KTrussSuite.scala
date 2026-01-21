@@ -17,7 +17,7 @@
 
 package org.graphframes.lib
 
-import org.graphframes._
+import org.graphframes.lib.Ktruss
 import org.graphframes.examples.Graphs
 
 /**
