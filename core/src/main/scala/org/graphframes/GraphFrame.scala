@@ -710,6 +710,18 @@ class GraphFrame private (
   def kCore: KCore = new KCore(this)
 
   /**
+   * K-Truss algorithm.
+   *
+   * A k-truss is the maximal subgraph in which every edge participates in at least (k-2)
+   * triangles within that subgraph.
+   *
+   * See [[org.graphframes.lib.KTruss]] for more details.
+   *
+   * @group stdlib
+   */
+  def kTruss: KTruss = new KTruss(this)
+
+  /**
    * Validates the consistency and integrity of a graph by performing checks on the vertices and
    * edges.
    *
